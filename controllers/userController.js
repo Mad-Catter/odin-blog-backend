@@ -4,7 +4,53 @@ const { body, validationResult, matchedData } = require('express-validator');
 const bcrypt = require('bcryptjs');
 
 // Currently I do not know if I want users to be able to be retrieved.
-const getUser = async (req, res) => {};
+const getUser = async (req, res) => {
+	const user = await prisma.user.findUnique({
+		where: { id: Number(req.params.id) },
+	});
+	res.status(200).json(user);
+};
+
+// Currently there is not a client facing view to update a user and make them an author.  I think that might be okay though if I am imagining this as a company site.
+
+const updateUserValidation = [
+	body('username')
+		.trim()
+		.optional()
+		.custom(async (username, { req }) => {
+			const match = await prisma.user.findUnique({
+				where: {
+					username,
+				},
+			});
+			if (match && match.username !== username) {
+				throw new Error('Username already taken.');
+			}
+		})
+		.withMessage('Username already taken'),
+	body('password').trim().isLength({ min: 1 }).optional().withMessage('Invalid password.'),
+	body('postAuthor').isBoolean().toBoolean(true).optional().withMessage('Post Author status must be a boolean'),
+];
+const updateUser = [
+	updateUserValidation,
+	async (req, res) => {
+		const errors = validationResult(req);
+		if (!errors.isEmpty()) {
+			return res.status(400).json({ message: 'Failed to update user', errors });
+		}
+		const { username, password, postAuthor } = matchedData(req);
+		const hashedPassword = password !== undefined ? await bcrypt.hash(password, 10) : undefined;
+		const user = await prisma.user.update({
+			where: { id: Number(req.params.id) },
+			data: {
+				username,
+				password: hashedPassword,
+				postAuthor,
+			},
+		});
+		res.status(200).json(user);
+	},
+];
 
 const newUserValidation = [
 	body('username')
@@ -48,5 +94,6 @@ const createUser = [
 
 module.exports = {
 	getUser,
+	updateUser,
 	createUser,
 };
