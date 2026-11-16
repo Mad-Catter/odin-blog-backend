@@ -4,8 +4,10 @@ const userRouter = require('./routers/userRouter');
 const sessionRouter = require('./routers/sessionRouter');
 require('./config/passport');
 const passport = require('passport');
+const cors = require('cors');
 const port = process.env.PORT || 3000;
 const app = express();
+app.use(cors());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));

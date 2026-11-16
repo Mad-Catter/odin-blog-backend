@@ -3,12 +3,13 @@ const prisma = require('../lib/prisma');
 // Posts should maybe include a few comments to get started
 const getMultiplePosts = async (req, res) => {
 	const start = req.query.page || 0;
+	const take = req.query.take === 'max' ? undefined : 10;
 	const posts = await prisma.post.findMany({
 		where: {
 			published: true,
 		},
 		skip: Number(start) * 10,
-		take: 10,
+		take,
 	});
 	if (posts) {
 		return res.status(200).json(posts);
@@ -23,6 +24,28 @@ const getPost = async (req, res) => {
 	});
 	if (post) {
 		return res.status(200).json(post);
+	} else {
+		return res.status(404);
+	}
+};
+// Might want to change this for the admin view to get more posts at once.
+const getMultiplePostsByUser = async (req, res) => {
+	const publishedStatus = req.query.published === 'true' ? true : req.query.published === 'false' ? false : undefined;
+	console.log(publishedStatus);
+	const start = req.query.page || 0;
+	const take = req.query.take === 'max' ? undefined : 10;
+
+	const userId = req.params.usedId;
+	const posts = await prisma.post.findMany({
+		where: {
+			published: publishedStatus,
+			userId,
+		},
+		skip: Number(start) * 10,
+		take,
+	});
+	if (posts) {
+		return res.status(200).json(posts);
 	} else {
 		return res.status(404);
 	}
@@ -94,6 +117,7 @@ const deletePost = async (req, res) => {
 module.exports = {
 	getMultiplePosts,
 	getPost,
+	getMultiplePostsByUser,
 	createPost,
 	updatePost,
 	deletePost,

@@ -11,6 +11,8 @@ const postRouter = Router();
 
 postRouter.get('/', postController.getMultiplePosts);
 postRouter.get('/:postId', postController.getPost);
+// I am requiring author on this one as I am imagining this as a tool for a company to look through posts to edit.
+postRouter.get('/user/:userId', requireAuthor, postController.getMultiplePostsByUser);
 postRouter.post('/', requireAuthor, postController.createPost);
 postRouter.patch('/:postId', requireAuthor, postController.updatePost);
 postRouter.delete('/:postId', requireAuthor, postController.deletePost);

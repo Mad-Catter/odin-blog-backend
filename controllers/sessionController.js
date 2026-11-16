@@ -25,14 +25,11 @@ const login = [
 			return res.status(400).json({ message: 'Invalid username or password' });
 		}
 		const token = getJWT(user);
-		res.status(200).json({ token });
+		delete user.password;
+		res.status(200).json({ token, user });
 	},
 ];
 
-// I think this is unrequired and should just be handled client side?
-const logout = async (req, res) => {};
-
 module.exports = {
 	login,
-	logout,
 };
