@@ -28,10 +28,30 @@ const getPost = async (req, res) => {
 		return res.status(404);
 	}
 };
-// Might want to change this for the admin view to get more posts at once.
+const getMultiplePostsAdmin = async (req, res) => {
+	const publishedStatus = req.query.published === 'true' ? true : req.query.published === 'false' ? false : undefined;
+	const start = req.query.page || 0;
+	const take = req.query.take === 'max' ? undefined : 10;
+
+	const userId = req.query.usedId;
+	const posts = await prisma.post.findMany({
+		where: {
+			published: publishedStatus,
+			userId,
+		},
+		skip: Number(start) * 10,
+		take,
+	});
+	if (posts) {
+		return res.status(200).json(posts);
+	} else {
+		return res.status(404);
+	}
+};
+
+// I might be able to get rid of this as getMultiplPostsAdmin is going to be taking over its function
 const getMultiplePostsByUser = async (req, res) => {
 	const publishedStatus = req.query.published === 'true' ? true : req.query.published === 'false' ? false : undefined;
-	console.log(publishedStatus);
 	const start = req.query.page || 0;
 	const take = req.query.take === 'max' ? undefined : 10;
 
@@ -56,11 +76,6 @@ const createPostValidation = [
 	body('content').trim().isLength({ min: 1 }).withMessage('Invalid content length.'),
 	body('published').isBoolean().toBoolean(true).optional().withMessage('Published status must be a boolean'),
 ];
-const updatePostValidation = [
-	body('title').trim().isLength({ min: 1 }).optional().withMessage('Invalid title length.'),
-	body('content').trim().isLength({ min: 1 }).optional().withMessage('Invalid content length.'),
-	body('published').isBoolean().toBoolean(true).optional().withMessage('Published status must be a boolean'),
-];
 
 const createPost = [
 	createPostValidation,
@@ -75,13 +90,19 @@ const createPost = [
 				title,
 				content,
 				published,
+				publishedDate: published ? Date.now() : null,
 				authorId: Number(req.user.id),
 			},
 		});
 		res.status(200).json(post);
 	},
 ];
-
+const updatePostValidation = [
+	body('title').trim().isLength({ min: 1 }).optional().withMessage('Invalid title length.'),
+	body('content').trim().isLength({ min: 1 }).optional().withMessage('Invalid content length.'),
+	body('published').isBoolean().toBoolean(true).optional().withMessage('Published status must be a boolean'),
+	body('publicUpdate').isBoolean().toBoolean(true).optional().withMessage('Public update must be a boolean'),
+];
 const updatePost = [
 	updatePostValidation,
 	async (req, res) => {
@@ -89,14 +110,18 @@ const updatePost = [
 		if (!errors.isEmpty()) {
 			return res.status(400).json({ message: 'Failed to update post', errors });
 		}
-		const { title, content, published } = matchedData(req);
+		const originalPost = await prisma.post.findUnique({
+			where: { id: Number(req.params.postId) },
+		});
+		const { title, content, published, publicUpdate } = matchedData(req);
 		const post = await prisma.post.update({
 			where: { id: Number(req.params.postId) },
 			data: {
 				title,
 				content,
 				published,
-				lastUpdate: new Date(),
+				publishedDate: published && !originalPost.publishedDate ? Date.now() : undefined,
+				lastPublicUpdate: publicUpdate ? Date.now() : undefined,
 			},
 		});
 		res.status(200).json(post);
@@ -118,6 +143,7 @@ module.exports = {
 	getMultiplePosts,
 	getPost,
 	getMultiplePostsByUser,
+	getMultiplePostsAdmin,
 	createPost,
 	updatePost,
 	deletePost,

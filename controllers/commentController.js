@@ -71,7 +71,7 @@ const deleteComment = async (req, res) => {
 	const comment = await prisma.comment.findUnique({
 		where: { id: Number(req.params.commentId) },
 	});
-	if (comment.authorId !== req.user.id || !req.user.postAuthor) {
+	if (comment.authorId !== req.user.id || !req.user.admin) {
 		return res.status(403).json({ message: 'You are not allowed to delete this comment' });
 	}
 	await prisma.comment.delete({

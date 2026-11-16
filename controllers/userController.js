@@ -29,7 +29,7 @@ const updateUserValidation = [
 		})
 		.withMessage('Username already taken'),
 	body('password').trim().isLength({ min: 1 }).optional().withMessage('Invalid password.'),
-	body('postAuthor').isBoolean().toBoolean(true).optional().withMessage('Post Author status must be a boolean'),
+	body('admin').isBoolean().toBoolean(true).optional().withMessage('Post Author status must be a boolean'),
 ];
 const updateUser = [
 	updateUserValidation,
@@ -38,14 +38,14 @@ const updateUser = [
 		if (!errors.isEmpty()) {
 			return res.status(400).json({ message: 'Failed to update user', errors });
 		}
-		const { username, password, postAuthor } = matchedData(req);
+		const { username, password, admin } = matchedData(req);
 		const hashedPassword = password !== undefined ? await bcrypt.hash(password, 10) : undefined;
 		const user = await prisma.user.update({
 			where: { id: Number(req.params.id) },
 			data: {
 				username,
 				password: hashedPassword,
-				postAuthor,
+				admin,
 			},
 		});
 		res.status(200).json(user);
