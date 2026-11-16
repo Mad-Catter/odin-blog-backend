@@ -10,6 +10,7 @@ const postRouter = Router();
 // But I will need to change this if I intend for random users to be considered verfied authors.
 
 postRouter.get('/', postController.getMultiplePosts);
+postRouter.get('/admin', postController.getMultiplePostsAdmin);
 postRouter.get('/:postId', postController.getPost);
 // I am requiring author on this one as I am imagining this as a tool for a company to look through posts to edit.
 postRouter.get('/user/:userId', requireAuthor, postController.getMultiplePostsByUser);
