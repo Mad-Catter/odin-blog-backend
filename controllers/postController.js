@@ -8,6 +8,7 @@ const getMultiplePosts = async (req, res) => {
 		where: {
 			published: true,
 		},
+
 		skip: Number(start) * 10,
 		take,
 	});
@@ -38,6 +39,9 @@ const getMultiplePostsAdmin = async (req, res) => {
 		where: {
 			published: publishedStatus,
 			userId,
+		},
+		include: {
+			author: true,
 		},
 		skip: Number(start) * 10,
 		take,
@@ -74,7 +78,7 @@ const getMultiplePostsByUser = async (req, res) => {
 const createPostValidation = [
 	body('title').trim().isLength({ min: 1 }).withMessage('Invalid title length.'),
 	body('content').trim().isLength({ min: 1 }).withMessage('Invalid content length.'),
-	body('published').isBoolean().toBoolean(true).optional().withMessage('Published status must be a boolean'),
+	body('published').toBoolean().optional(),
 ];
 
 const createPost = [
@@ -90,7 +94,7 @@ const createPost = [
 				title,
 				content,
 				published,
-				publishedDate: published ? Date.now() : null,
+				publishedDate: published ? new Date() : null,
 				authorId: Number(req.user.id),
 			},
 		});
@@ -100,8 +104,8 @@ const createPost = [
 const updatePostValidation = [
 	body('title').trim().isLength({ min: 1 }).optional().withMessage('Invalid title length.'),
 	body('content').trim().isLength({ min: 1 }).optional().withMessage('Invalid content length.'),
-	body('published').isBoolean().toBoolean(true).optional().withMessage('Published status must be a boolean'),
-	body('publicUpdate').isBoolean().toBoolean(true).optional().withMessage('Public update must be a boolean'),
+	body('published').toBoolean().optional(),
+	body('publicUpdate').toBoolean().optional(),
 ];
 const updatePost = [
 	updatePostValidation,
@@ -120,8 +124,8 @@ const updatePost = [
 				title,
 				content,
 				published,
-				publishedDate: published && !originalPost.publishedDate ? Date.now() : undefined,
-				lastPublicUpdate: publicUpdate ? Date.now() : undefined,
+				publishedDate: published && !originalPost.publishedDate ? new Date() : undefined,
+				lastPublicUpdate: publicUpdate ? new Date() : undefined,
 			},
 		});
 		res.status(200).json(post);
