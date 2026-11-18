@@ -1,11 +1,12 @@
 const { Router } = require('express');
 const userRouter = Router();
 const userController = require('../controllers/userController');
-const { requireAuthor } = require('../controllers/helpers');
+const { requireAdmin } = require('../controllers/helpers');
 
-userRouter.get('/:id', requireAuthor, userController.getUser);
-userRouter.patch('/:id', requireAuthor, userController.updateUser);
+userRouter.get('/:identifier/:type', requireAdmin, userController.getUser);
+userRouter.patch('/:id', requireAdmin, userController.updateUser);
 
 userRouter.post('/', userController.createUser);
+userRouter.delete('/:id', requireAdmin, userController.deleteUser);
 
 module.exports = userRouter;
