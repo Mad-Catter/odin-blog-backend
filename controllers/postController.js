@@ -22,6 +22,9 @@ const getMultiplePosts = async (req, res) => {
 const getPost = async (req, res) => {
 	const post = await prisma.post.findUnique({
 		where: { id: Number(req.params.postId) },
+		include: {
+			comments: true,
+		},
 	});
 	if (post) {
 		return res.status(200).json(post);

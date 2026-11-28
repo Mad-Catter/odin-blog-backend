@@ -17,8 +17,6 @@ const getUser = async (req, res) => {
 	res.status(200).json(user);
 };
 
-// Currently there is not a client facing view to update a user and make them an author.  I think that might be okay though if I am imagining this as a company site.
-
 const updateUserValidation = [
 	body('username')
 		.trim()
@@ -34,7 +32,7 @@ const updateUserValidation = [
 			}
 		})
 		.withMessage('Username already taken'),
-	body('password').trim().isLength({ min: 1 }).optional().withMessage('Invalid password.'),
+	body('password').trim().optional(),
 	body('admin').isBoolean().toBoolean(true).optional().withMessage('Post Author status must be a boolean'),
 ];
 const updateUser = [
@@ -93,8 +91,9 @@ const createUser = [
 				password: hashedPassword,
 			},
 		});
+		delete user.password;
 		const token = getJWT(user);
-		res.status(200).json({ token });
+		res.status(200).json({ token, user });
 	},
 ];
 const deleteUser = async (req, res) => {

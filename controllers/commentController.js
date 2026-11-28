@@ -49,7 +49,7 @@ const updateComment = [
 		const comment = await prisma.comment.findUnique({
 			where: { id: Number(req.params.commentId) },
 		});
-		if (comment.id !== req.user.id) {
+		if (comment.authorId !== req.user.id) {
 			return res.status(403).json({ message: 'You are not allowed to update this comment' });
 		}
 		const errors = validationResult(req);
@@ -71,7 +71,8 @@ const deleteComment = async (req, res) => {
 	const comment = await prisma.comment.findUnique({
 		where: { id: Number(req.params.commentId) },
 	});
-	if (comment.authorId !== req.user.id || !req.user.admin) {
+	if (comment.authorId !== req.user.id && !req.user.admin) {
+		console.log(req.user);
 		return res.status(403).json({ message: 'You are not allowed to delete this comment' });
 	}
 	await prisma.comment.delete({
