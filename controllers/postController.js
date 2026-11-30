@@ -8,6 +8,9 @@ const getMultiplePosts = async (req, res) => {
 		where: {
 			published: true,
 		},
+		orderBy: {
+			publishedDate: 'desc',
+		},
 
 		skip: Number(start) * 10,
 		take,
@@ -23,7 +26,13 @@ const getPost = async (req, res) => {
 	const post = await prisma.post.findUnique({
 		where: { id: Number(req.params.postId) },
 		include: {
-			comments: true,
+			comments: {
+				include: {
+					author: {
+						select: { username: true },
+					},
+				},
+			},
 		},
 	});
 	if (post) {
