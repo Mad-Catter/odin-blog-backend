@@ -32,6 +32,9 @@ const getPost = async (req, res) => {
 						select: { username: true },
 					},
 				},
+				orderBy: {
+					uploadDate: 'desc',
+				},
 			},
 		},
 	});
