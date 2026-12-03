@@ -1,6 +1,5 @@
 const { body, matchedData, validationResult } = require('express-validator');
 const prisma = require('../lib/prisma');
-// Posts should maybe include a few comments to get started
 const getMultiplePosts = async (req, res) => {
 	const start = req.query.page || 0;
 	const take = req.query.take === 'max' ? undefined : 10;

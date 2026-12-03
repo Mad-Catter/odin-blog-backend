@@ -7,7 +7,6 @@ const postRouter = Router();
 
 // Currently requireAdmin only checks if the user is a verfied author, not the same author.
 // This works if I am imagining this blog being run by a company or something where each verfied author is a trusted employee who is allowed to CRUD their co-workers creations.
-// But I will need to change this if I intend for random users to be considered verfied authors.
 
 postRouter.get('/', postController.getMultiplePosts);
 postRouter.get('/admin', postController.getMultiplePostsAdmin);
